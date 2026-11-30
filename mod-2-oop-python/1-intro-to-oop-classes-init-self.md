@@ -298,6 +298,7 @@ pottery = Event()
 An **attribute** is a piece of data stored on an object, and you reach it with a dot. You could add attributes to each instance one at a time:
 
 <!-- uses: empty-event -->
+
 ```python
 jazz.name = 'Friday Night Jazz'
 jazz.date = date(2026, 12, 5)
@@ -504,6 +505,7 @@ The two lines make the same call. Here is Python's rule for invoking methods: **
 The same rule holds for the classes you write. When you call a method on an instance, Python finds the method in the instance's class and passes the instance in as the first argument, `self`:
 
 <!-- uses: event-methods -->
+
 ```python
 jazz = Event('Friday Night Jazz', date(2026, 12, 5), capacity=40)
 
@@ -547,6 +549,7 @@ Read the message in two parts. `Event.seats_left() takes 0 positional arguments`
 **Predict, then run.** Using the `Event` class with `seats_left()` and `sell_ticket()` from above, what does this program print?
 
 <!-- uses: event-methods -->
+
 ```python
 jazz = Event('Friday Night Jazz', date(2026, 12, 5), capacity=40)
 pottery = Event('Intro to Pottery', date(2026, 11, 20), capacity=2)
@@ -647,6 +650,7 @@ Riverside Community Hall also rents out its rooms. Write a class `Room` whose `_
 Then rewrite one of your method calls in the form `Room.cost(...)`.
 
 <!-- not-runnable -->
+
 ```python
 studio = Room('Dance Studio', seats=25, hourly_rate=40)
 hall = Room('Main Hall', seats=200, hourly_rate=150)
@@ -758,6 +762,7 @@ sell_ticket(pottery)
 The venue's rule, "never sell more seats than the event holds", is written in `sell_ticket()`. But nothing connects the dictionary to that function. Any line anywhere in the program can change the record directly:
 
 <!-- uses: dictionary-event -->
+
 ```python
 pottery['seats_sold'] += 1
 print(seats_left(pottery))    # -1
@@ -770,6 +775,7 @@ That code bypassed `sell_ticket()`, so the rule never ran, and the workshop is n
 **Encapsulation** is bundling data together with the methods that operate on it, so that the class constrains how the rest of the program changes that data. The `Event` class encapsulates an event's name, date, capacity, and seat count together with `seats_left()` and `sell_ticket()`. Compare the two versions:
 
 <!-- uses: dictionary-event, event-can-refund -->
+
 ```python
 # The dictionary version: data in one place, rules in another
 pottery = make_event('Intro to Pottery', 2)
@@ -788,6 +794,7 @@ pottery.sell_ticket()
 Both lines sell a ticket, but they differ in what a reader needs to know. `sell_ticket(pottery)` only works if you know a function called `sell_ticket` exists somewhere and that it expects this particular shape of dictionary. `pottery.sell_ticket()` is found through the event itself, and introspection can list it:
 
 <!-- uses: event-can-refund, class-pottery -->
+
 ```python
 print(dir(pottery))
 # ['__class__', '__delattr__', '__dict__', ..., '__weakref__', 'can_refund', 'capacity', 'date', 'name', 'seats_left', 'seats_sold', 'sell_ticket']

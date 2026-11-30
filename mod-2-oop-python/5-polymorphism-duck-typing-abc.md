@@ -181,6 +181,7 @@ today = date(2026, 12, 1)
 **<details><summary>Q: The venue adds guided tours. A guided tour charges its base price plus a $3 booking fee, and its tickets can be refunded until the day before. `Tour` is added as a subclass, and nobody edits the two functions. What do the two `print()` calls show?</summary>**
 
 <!-- uses: isinstance-menu -->
+
 ```python
 class Tour(Event):
     BOOKING_FEE = 3
@@ -362,6 +363,7 @@ today = date(2026, 12, 1)
 **Predict, then run.** The venue adds guided tours again: the base price plus a $3 booking fee, refundable until the day before. This time `Tour` defines its own `ticket_price()` and reuses `Event`'s `can_refund()`. What does the loop print?
 
 <!-- uses: polymorphic-events -->
+
 ```python
 class Event:
     def __init__(self, name, date, capacity, base_price):
@@ -610,6 +612,7 @@ print(len(my_playlist))    # 3: Playlist defines __len__, and inherits from neit
 ```
 
 <!-- uses: polymorphic-events -->
+
 ```python
 class MuseumTour:                       # does not inherit from Event
     def __init__(self, name, date, price):
@@ -678,6 +681,7 @@ menu = [jazz, coco, gallery]
 **Predict, then run.** A second partner, a botanical garden, sends its own class, `GardenTour`. It defines `ticket_price()` but not `can_refund()`. What does the menu loop print?
 
 <!-- uses: polymorphic-events, museum-tour -->
+
 ```python
 class GardenTour:
     def __init__(self, name, date, price):
@@ -758,6 +762,7 @@ The program needs to state which methods every kind of event must define, and to
 Without an abstract base class, using the `Event` from Letting Each Kind of Event Decide, a subclass that forgets an override is created and used without complaint:
 
 <!-- uses: polymorphic-events -->
+
 ```python
 class MidnightConcert(Event):
     # Meant to charge the $5 service fee, but its author forgot ticket_price()
@@ -936,6 +941,7 @@ Each of those calls works on any kind of event only because every kind of event 
 **Predict, then run.** With `Event` as an abstract base class, a screening is written the way it was before, defining only `can_refund()`. What happens when the program creates one?
 
 <!-- uses: abc-event -->
+
 ```python
 class Screening(Event):
     def can_refund(self, today):
@@ -978,6 +984,7 @@ TypeError: Can't instantiate abstract class Screening without an implementation 
 **Code:**
 
 <!-- uses: polymorphic-events, museum-tour, abc-event -->
+
 ```python
 gallery = MuseumTour('Gallery After Dark', date(2026, 12, 11), price=12)
 print(gallery.ticket_price())   # 12: duck typing accepts any class that defines the method
@@ -1035,6 +1042,7 @@ testpaths = tests
 `src/events.py` holds the abstract `Event` and the `Concert` from Abstract Base Classes, with `from abc import ABC, abstractmethod` and `from datetime import timedelta` at the top. Then write three tests:
 
 <!-- not-runnable -->
+
 ```python
 from datetime import date
 
