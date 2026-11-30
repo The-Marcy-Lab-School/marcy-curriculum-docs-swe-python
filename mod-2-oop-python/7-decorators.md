@@ -49,14 +49,12 @@ class Reservation:
 
     def pay(self):
         if self._status != 'reserved':
-            print('Reservation must be reserved in order to use pay.')
-            return
+            raise ValueError('Reservation must be reserved in order to use pay.')
         self._status = 'paid'
 
     def check_in(self):
         if self._status != 'paid':
-            print('Reservation must be paid in order to use check_in.')
-            return
+            raise ValueError('Reservation must be paid in order to use check_in.')
         self._status = 'checked_in'
 
     def refund(self):
@@ -64,12 +62,13 @@ class Reservation:
 
 
 maya = Reservation(1001, 'Maya Rodriguez')
-maya.check_in()          # Reservation must be paid in order to use check_in.
 maya.refund()
 print(maya.status)       # refunded
+maya.check_in()
+# ValueError: Reservation must be paid in order to use check_in.
 ```
 
-`status` is a property with no setter, so no code outside the class can assign it, and every change has to go through `pay()`, `check_in()`, or `refund()`. Each of those methods is a refusal: it turns down a change from the wrong status, says why, and changes nothing.
+`status` is a property with no setter, so no code outside the class can assign it, and every change has to go through `pay()`, `check_in()`, or `refund()`. Each of those methods is a refusal: it turns down a change from the wrong status by raising a `ValueError` that says why, and it changes nothing.
 
 **<details><summary>Q: What is expected about this behavior? What is unexpected?</summary>**
 
@@ -83,7 +82,7 @@ However, since Maya hasn't paid, it is unexpected that she is able to get refund
 
 The same in both:
 
-- The shape of the check: an `if` statement that compares `self._status` with one required status, a `print()` that says why the call was refused, and a `return` that stops the method before it changes anything.
+- The shape of the check: an `if` statement that compares `self._status` with one required status, and a `raise ValueError(...)` that says why the call was refused and stops the method before it changes anything.
 
 Different:
 
@@ -93,9 +92,9 @@ Different:
 
 </details>
 
-The check is written out in full in every method that needs it, and that repetition has already caused a bug. `refund()` was written without its guard clause, so the program just refunded a ticket that Maya never paid for, and nothing printed an error.
+The check is written out in full in every method that needs it, and that repetition has already caused a bug. `refund()` was written without its guard clause, so the program just refunded a ticket that Maya never paid for, and nothing raised an error.
 
-Every new method that depends on a status needs another copy of the same three lines, and nothing warns you when a copy is missing. The only defense is every programmer remembering to paste the guard clause.
+Every new method that depends on a status needs another copy of the same two lines, and nothing warns you when a copy is missing. The only defense is every programmer remembering to paste the guard clause.
 
 What the class needs is a way to write each check once, and then attach it to any method by naming the rule, so that a reader can see at a glance that `check_in()` requires a paid reservation. Python's tool for this is a **decorator**: a function that takes a method and hands back a new version of it with the check in front. A decorator is a function that returns another function, and that returned function is a closure that remembers the method the decorator was given. The rest of this chapter builds the decorator from those two pieces.
 
@@ -305,9 +304,9 @@ Hi, Maya!
 def requires_paid(method):
     def wrapper(self):                      # receives the instance as self, as the method would
         if self.status != 'paid':
+            # refuses: raising ends wrapper, so the method's body never runs
             # method.__name__ is the name of the method being refused, such as 'refund'
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return                          # refuses: the method's body never runs
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)                 # allowed: runs the original method
     return wrapper
 
@@ -324,8 +323,7 @@ class Reservation:
 
     def pay(self):
         if self._status != 'reserved':
-            print('Reservation must be reserved in order to use pay.')
-            return
+            raise ValueError('Reservation must be reserved in order to use pay.')
         self._status = 'paid'
 
     @requires_paid      # check_in() runs only when the reservation is paid
@@ -338,18 +336,19 @@ class Reservation:
 
 
 maya = Reservation(1001, 'Maya Rodriguez')
-maya.refund()            # Reservation must be paid in order to use refund.
-print(maya.status)       # reserved
-
 maya.pay()
 maya.refund()
 print(maya.status)       # refunded
+
+jordan = Reservation(1003, 'Jordan Lee')
+jordan.refund()          # jordan has not paid
+# ValueError: Reservation must be paid in order to use refund.
 ```
 
 **New Concepts:**
 
 - A decorator can wrap a method as well as a function. The class stores the wrapper under the method's name, so Python passes the instance into the wrapper as the wrapper's first argument, `self`, exactly as Python would pass the instance into the method.
-- The wrapper checks the status before calling the method. When the status is wrong, the wrapper prints why and returns without calling the method, so the method's body never runs. The decorator is a **reusable refusal**.
+- The wrapper checks the status before calling the method. When the status is wrong, the wrapper raises a `ValueError` that says why. A `raise` statement ends the function it is in, just as `return` does, so the wrapper never reaches `return method(self)` and the method's body never runs. The decorator is a **reusable refusal**.
 - Each decorator is named for the rule it enforces, so `@requires_paid` above `check_in()` states the rule where the method is defined.
 - `method.__name__` lets one decorator name whichever method it refused, so `@requires_paid` can guard both `check_in()` and `refund()`.
 
@@ -376,8 +375,9 @@ print(maya.status)       # refunded
 ```python
 sam = Reservation(1002, 'Sam Lee')
 sam.pay()
-sam.pay()                # Reservation must be reserved in order to use pay.
 print(sam.status)        # paid
+sam.pay()
+# ValueError: Reservation must be reserved in order to use pay.
 ```
 
 **<details><summary>Solution</summary>**
@@ -386,8 +386,7 @@ print(sam.status)        # paid
 def requires_reserved(method):
     def wrapper(self):
         if self.status != 'reserved':
-            print(f'Reservation must be reserved in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be reserved in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
@@ -407,13 +406,13 @@ class Reservation:
 </details>
 
 {% hint style="warning" %}
-**Check for understanding.** Open `src/reservation.py` in the case study. Which methods does each decorator guard? Then suppose reservation #1005 is reserved and the program calls its `refund()` method. What does the program print, what happens to the status, and why does the message use `method.__name__` instead of the word `refund`?
+**Check for understanding.** Open `src/reservation.py` in the case study. Which methods does each decorator guard? Then suppose reservation #1005 is reserved and the program calls its `refund()` method. What error does the program raise, what happens to the status, and why does the message use `method.__name__` instead of the word `refund`?
 
 <details><summary>Answer</summary>
 
 - `@requires_reserved` guards `pay()`. `@requires_paid` guards `check_in()` and `refund()`.
-- The program prints `Reservation must be paid in order to use refund.` and the status stays `'reserved'`. The wrapper returns before it calls the original `refund()`, so the line `self._status = 'refunded'` never runs.
-- `requires_paid` guards two methods. `method.__name__` is `'check_in'` in one wrapper and `'refund'` in the other, so one decorator prints the right name for whichever method was refused.
+- The program raises `ValueError: Reservation must be paid in order to use refund.` and the status stays `'reserved'`. The wrapper raises before it calls the original `refund()`, so the line `self._status = 'refunded'` never runs.
+- `requires_paid` guards two methods. `method.__name__` is `'check_in'` in one wrapper and `'refund'` in the other, so one decorator names whichever method was refused.
 
 </details>
 {% endhint %}
@@ -448,13 +447,16 @@ testpaths = tests
 
 <!-- not-runnable -->
 ```python
+import pytest
+
 from reservation import Reservation
 
 
 def test_checking_in_before_paying_is_refused():
     maya = Reservation(1001, 'Maya Rodriguez')
 
-    maya.check_in()                         # called from the wrong status
+    with pytest.raises(ValueError):         # the call must be refused
+        maya.check_in()                     # called from the wrong status
 
     assert maya.status == 'reserved'        # the refusal changed nothing
 
@@ -472,7 +474,8 @@ With the virtual environment turned on and pytest installed, run `pytest` from t
 
 **New Concepts:**
 
-- A test calls the guarded method from the wrong status and asserts that the status did not change.
+- A test calls the guarded method from the wrong status inside `with pytest.raises(ValueError):`, so the test fails unless the guard refuses the call.
+- After the `with` block, the same test asserts that the status did not change. The `pytest.raises` check alone would still pass for a guard that changed the status and then raised.
 - A second test calls the method from the right status and asserts that the status did change, so the tests also catch a guard that refuses too much.
 
 {% hint style="warning" %}
@@ -483,16 +486,13 @@ With the virtual environment turned on and pytest installed, run `pytest` from t
 Only the first test fails:
 
 ```
->       assert maya.status == 'reserved'
-E       AssertionError: assert 'checked_in' == 'reserved'
-E
-E         - reserved
-E         + checked_in
+>       with pytest.raises(ValueError):         # the call must be refused
+E       Failed: DID NOT RAISE ValueError
 ```
 
-- Without the decorator, nothing wraps `check_in()`, so its body runs from any status and sets the status to `'checked_in'`.
+- Without the decorator, nothing wraps `check_in()`, so its body runs from any status, sets the status to `'checked_in'`, and raises nothing.
+- `pytest.raises` fails the test as soon as the indented call finishes without raising a `ValueError`, so the `assert` on the status never runs.
 - The second test still passes, because checking in after paying was always allowed.
-- The two lines starting with `-` and `+` are pytest comparing the two strings: `-` marks what the test expected, and `+` marks what the code produced.
 
 Put the `@requires_paid` line back before moving on.
 
@@ -506,6 +506,8 @@ Put the `@requires_paid` line back before moving on.
 ```python
 from datetime import date
 
+import pytest
+
 from attendee import Attendee
 from events import Concert
 from reservation import Reservation
@@ -517,20 +519,21 @@ def test_paying_twice_is_refused():
     reservation = Reservation(1005, jordan, jazz)
     reservation.pay()
 
-    reservation.pay()
+    with pytest.raises(ValueError):
+        reservation.pay()
 
     assert reservation.status == 'paid'
 ```
 
-Name the rule this test protects. Then suppose someone deleted `@requires_reserved` from `pay()`. Would this test fail? The case study's version of the test also checks the message the refusal prints. What does that extra check catch?
+Name the rule this test protects. Then suppose someone deleted `@requires_reserved` from `pay()`. Would this test fail, and which line would report the failure? Would the `assert` at the end have noticed the missing guard on its own?
 
 <details><summary>Answer</summary>
 
 - The test protects the rule that a reservation can be paid only once, while it is still reserved.
-- Without `@requires_reserved`, the second `pay()` runs its body and sets the status to `'paid'` again. The status is `'paid'` either way, so the `assert` passes and the test does not notice the missing guard.
-- The case study's version also asserts that `Reservation must be reserved in order to use pay.` was printed. Only the guard prints that message, so the extra check fails as soon as the guard is gone.
+- Without `@requires_reserved`, the second `pay()` runs its body, sets the status to `'paid'` again, and raises nothing, so `pytest.raises` fails the test with `DID NOT RAISE ValueError`.
+- The `assert` alone would not have noticed. The status is `'paid'` whether or not the second payment was refused, so `assert reservation.status == 'paid'` passes either way.
 
-When a refused call would leave the same status as an allowed one, a test has to check something that only the refusal produces.
+When a refused call would leave the same status as an allowed one, a test has to check something that only the refusal produces. Here, only the guard raises the `ValueError`, so `pytest.raises` is the check that fails as soon as the guard is gone.
 
 </details>
 {% endhint %}
@@ -546,8 +549,7 @@ def requires_status(status):        # the factory: takes the required status
     def decorator(method):          # the decorator the factory builds and returns
         def wrapper(self):          # closes over both status and method
             if self.status != status:
-                print(f'Reservation must be {status} in order to use {method.__name__}.')
-                return
+                raise ValueError(f'Reservation must be {status} in order to use {method.__name__}.')
             return method(self)
         return wrapper
     return decorator
@@ -647,8 +649,7 @@ print(seat_label(row='C', number=3))       # C3, after the two announcements
 def requires_paid(method):
     def wrapper(self):
         if self.status != 'paid':
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
@@ -671,8 +672,7 @@ def requires_paid(method):
     @wraps(method)                          # copies method's name onto wrapper
     def wrapper(self):
         if self.status != 'paid':
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
@@ -698,4 +698,4 @@ print(Reservation.check_in.__name__)   # check_in
   - a status check copied into every method is repeated code, and forgetting one copy lets an invalid change through;
   - a decorator's wrapper is a closure: the wrapper keeps the function or method the decorator was given, and calls that function after the decorator has returned;
   - a decorator takes a function, wraps it, and returns the wrapper, and `@decorator` above a definition is the same as reassigning the name to the decorator's result;
-  - a decorator such as `@requires_paid` is a reusable refusal: its wrapper checks the status and returns before the method runs, and a test proves that the guard works by calling the method from the wrong status and asserting that the status did not change.
+  - a decorator such as `@requires_paid` is a reusable refusal: its wrapper checks the status and raises a `ValueError` before the method runs, and a test proves that the guard works by calling the method from the wrong status inside `pytest.raises` and asserting that the status did not change.
