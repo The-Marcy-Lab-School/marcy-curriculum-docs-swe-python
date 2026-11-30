@@ -1,0 +1,4 @@
+{
+  "printWidth": 140,
+  "plugins": ["./scripts/prettier-plugin-keep-markers.mjs"]
+}

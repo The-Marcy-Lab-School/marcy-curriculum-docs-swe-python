@@ -219,7 +219,6 @@ coco = Screening('Movie Night: Coco', date(2026, 12, 18), capacity=30, base_pric
 **Predict, then run.** `Screening` has no `__repr__` of its own, and the one it receives is written inside `Event`. Does `print(coco)` show `Event('Movie Night: Coco', 2026-12-18)` or `Screening('Movie Night: Coco', 2026-12-18)`?
 
 <!-- uses: event -->
-
 ```python
 coco = Screening('Movie Night: Coco', date(2026, 12, 18), capacity=30, base_price=8)
 print(coco)
@@ -283,7 +282,6 @@ classDiagram
 **Code:**
 
 <!-- uses: event -->
-
 ```python
 class Concert(Event):
     # Concert's own __init__ replaces the one it would receive from Event
@@ -318,7 +316,6 @@ jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=2
 **Predict, then run.** A concert ticket should cost its base price plus a $5 service fee. Based on how `Concert` is currently written, what does `jazz` charge for a ticket?
 
 <!-- uses: event, concert-performer -->
-
 ```python
 jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=25, performer='The Blue Notes')
 print(jazz.ticket_price())
@@ -345,7 +342,6 @@ The concert undercharges by $5. The next two sections give `Concert` a `ticket_p
 **Code:**
 
 <!-- uses: event -->
-
 ```python
 class Screening(Event):
     def can_refund(self, today):    # overrides Event's can_refund(): the same name, so this version runs
@@ -368,7 +364,6 @@ print(board_games.can_refund(date(2026, 12, 1)))   # True, from Event's version
 **Check for understanding.** Suppose `Screening`'s method had been misspelled when it was written:
 
 <!-- uses: event -->
-
 ```python
 class Screening(Event):
     def can_refunds(self, today):
@@ -397,7 +392,6 @@ An override has to use exactly the same name as the superclass's method. Python 
 **Code:**
 
 <!-- uses: datetime-imports, event -->
-
 ```python
 class Concert(Event):
     def __init__(self, name, date, capacity, base_price, performer):
@@ -427,7 +421,6 @@ print(jazz.can_refund(date(2026, 11, 30)))     # False: the last day for a refun
 Write `Workshop` as a subclass of `Event`. Its `__init__` takes a fifth argument, `materials_fee`, and stores it. Its `ticket_price()` extends `Event`'s version by adding the materials fee, and its `can_refund()` allows a refund until two days before the workshop.
 
 <!-- not-runnable -->
-
 ```python
 pottery = Workshop('Intro to Pottery', date(2026, 12, 9), capacity=12, base_price=15, materials_fee=10)
 print(pottery)                                # Workshop('Intro to Pottery', 2026-12-09)
@@ -439,7 +432,6 @@ print(pottery.can_refund(date(2026, 12, 8)))  # False
 **<details><summary>Solution</summary>**
 
 <!-- uses: event -->
-
 ```python
 class Workshop(Event):
     def __init__(self, name, date, capacity, base_price, materials_fee):
@@ -481,7 +473,6 @@ class Workshop(Event):
 **Code:**
 
 <!-- uses: event -->
-
 ```python
 class Concert(Event):
     # capital letters mark a constant
@@ -532,7 +523,6 @@ jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=2
 **Predict, then run.** The venue raises the service fee for every concert, including the two already scheduled. What do the last two lines print?
 
 <!-- uses: event, service-fee -->
-
 ```python
 jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=25, performer='The Blue Notes')
 choir = Concert('Winter Choir', date(2026, 12, 19), capacity=80, base_price=10, performer='Riverside Singers')
@@ -568,7 +558,6 @@ The program needs a rule that says where to look for a name the instance does no
 **Code:**
 
 <!-- uses: event, service-fee -->
-
 ```python
 jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=25, performer='The Blue Notes')
 
@@ -664,7 +653,6 @@ This is true of instances of built-in data types such as lists, strings, integer
 **Code:**
 
 <!-- uses: event, attendee -->
-
 ```python
 class Concert(Event):          # a concert is an event
     ...
@@ -754,7 +742,6 @@ testpaths = tests
 Then write one test per kind of event, each with a base price of `25`:
 
 <!-- not-runnable -->
-
 ```python
 from datetime import date
 
@@ -842,7 +829,6 @@ If the concert broke, the first `assert` would fail with `assert 25 == 30`, and 
 **Code:**
 
 <!-- uses: event -->
-
 ```python
 class Concert(Event):
     def __init__(self, name, date, capacity, base_price, performer):
@@ -863,7 +849,6 @@ print(jazz.name)    # the error appears here, not on the line that left out supe
 Assigning to a class attribute's name through an instance does not change the class attribute. It creates a new instance attribute with the same name on that one instance:
 
 <!-- uses: event, service-fee -->
-
 ```python
 jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=25, performer='The Blue Notes')
 jazz.SERVICE_FEE = 0
@@ -882,7 +867,6 @@ print(jazz.ticket_price())   # 30
 **Code:**
 
 <!-- uses: event, service-fee -->
-
 ```python
 jazz = Concert('Friday Night Jazz', date(2026, 12, 5), capacity=40, base_price=25, performer='The Blue Notes')
 
@@ -907,7 +891,6 @@ print(type(jazz) == Event)         # False
 **Code:**
 
 <!-- uses: event, service-fee -->
-
 ```python
 print(Concert.__mro__)   # the classes, in the order attribute lookup searches them
 # (<class '__main__.Concert'>, <class '__main__.Event'>, <class 'object'>)
