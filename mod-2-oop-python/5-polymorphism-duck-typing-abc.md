@@ -1,5 +1,9 @@
 # 2.5 Polymorphism, Duck Typing, and Abstract Base Classes
 
+{% hint style="info" %}
+💡 Looking for another way to learn? Check out the [interactive reading for this lesson](https://the-marcy-lab-school.github.io/SWE_Interactive_Readings/Mod2/05-polymorphism-duck-typing-abc/)
+{% endhint %}
+
 **Table of Contents**
 
 - [Key Terms](#key-terms)

@@ -1,5 +1,9 @@
 # 2.1 Intro to OOP: Classes, `__init__`, and `self`
 
+{% hint style="info" %}
+💡 Looking for another way to learn? Check out the [interactive reading for this lesson](https://the-marcy-lab-school.github.io/SWE_Interactive_Readings/Mod2/01-intro-to-oop-classes-init-self/)
+{% endhint %}
+
 **Table of Contents**:
 
 - [Key Terms](#key-terms)

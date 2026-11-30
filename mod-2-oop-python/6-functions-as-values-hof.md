@@ -1,5 +1,9 @@
 # 2.6 Functions as Values: Callbacks, Higher-Order Functions, and Closures
 
+{% hint style="info" %}
+💡 Looking for another way to learn? Check out the [interactive reading for this lesson](https://the-marcy-lab-school.github.io/SWE_Interactive_Readings/Mod2/06-functions-as-values-hof/)
+{% endhint %}
+
 **Table of Contents**
 
 - [Key Terms](#key-terms)

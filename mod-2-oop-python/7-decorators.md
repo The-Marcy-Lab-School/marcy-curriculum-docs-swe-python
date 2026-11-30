@@ -1,5 +1,9 @@
 # 2.7 Decorators
 
+{% hint style="info" %}
+💡 Looking for another way to learn? Check out the [interactive reading for this lesson](https://the-marcy-lab-school.github.io/SWE_Interactive_Readings/Mod2/07-decorators/)
+{% endhint %}
+
 **Table of Contents**
 
 - [Key Terms](#key-terms)

@@ -1,5 +1,9 @@
 # 2.4 Inheritance and Attribute Lookup
 
+{% hint style="info" %}
+💡 Looking for another way to learn? Check out the [interactive reading for this lesson](https://the-marcy-lab-school.github.io/SWE_Interactive_Readings/Mod2/04-inheritance-attribute-lookup/)
+{% endhint %}
+
 **Table of Contents**
 
 - [Key Terms](#key-terms)
