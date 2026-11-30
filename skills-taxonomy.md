@@ -128,7 +128,7 @@ The Q3 modules, each a seven-session loop against a shared application, plus Git
 
 ### Group 8: Handoff and Communication
 
-Writing and speaking so that the work survives changing hands. The planning document names this the strongest differentiator fellows have, and the group most aligned with the competencies.
+Writing and speaking so that the work survives changing hands.
 
 | Canonical Skill ID          | Skill Name                | Skill Definition                                                                                                                                           | Evidence and recurrence                                                                                                                                                                                                                                   |
 | --------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
