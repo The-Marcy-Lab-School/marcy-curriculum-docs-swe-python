@@ -900,10 +900,9 @@ print(door(), door(), box_office(), door())   # 1 2 1 3
 
 ## Summary
 
-- **Stub:** one paragraph, as in earlier chapters. It covers six things:
-  - a function is a value: its name without parentheses is the function, and with parentheses it is a call;
-  - a callback is a function passed into another function, and the higher-order function that receives it decides when to call it;
-  - one higher-order method, such as `find_events(matches)`, replaces a separate method for every question;
-  - pass the function, not its result, because Python works out arguments before it calls the function;
-  - a `lambda` writes a one-line callback where it is used, and `sorted()`, `min()`, and `max()` take one as their `key`;
-  - a function can build and return another function, and an inner function that uses a variable of the function around it is a closure, which keeps that variable after the outer function returns.
+- a function is a value: its name without parentheses is the function, and with parentheses it is a call;
+- a callback is a function passed into another function, and the higher-order function that receives it decides when to call it;
+- one higher-order method, such as `find_events(matches)`, replaces a separate method for every question;
+- pass the function, not its result, because Python works out arguments before it calls the function;
+- a `lambda` writes a one-line callback where it is used, and `sorted()`, `min()`, and `max()` take one as their `key`;
+- a function can build and return another function, and an inner function that uses a variable of the function around it is a closure, which keeps that variable after the outer function returns.

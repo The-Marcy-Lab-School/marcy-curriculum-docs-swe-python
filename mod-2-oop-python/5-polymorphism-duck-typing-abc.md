@@ -1152,9 +1152,8 @@ fest.ticket_price()    # the failure comes at the call, not at creation
 
 ## Summary
 
-- **Stub:** one paragraph, as in earlier chapters. It covers five things:
-  - code that asks which kind of object it holds, with `isinstance()` and `if`/`elif`, needs a new branch for every new kind, and a missed branch gives a wrong answer without an error;
-  - polymorphism lets each class define its own version of a method, so one loop calls `event.ticket_price()` on any event and gets that kind's answer;
-  - duck typing needs no shared parent class, but a missing method is found only when it is called;
-  - the contract is the list of method names every type in the group must define, and writing it down records an agreement between pieces of code;
-  - an abstract base class with `@abstractmethod` refuses an incomplete subclass when it is created, and a test with `pytest.raises(TypeError)` protects that refusal.
+- code that asks which kind of object it holds, with `isinstance()` and `if`/`elif`, needs a new branch for every new kind, and a missed branch gives a wrong answer without an error;
+- polymorphism lets each class define its own version of a method, so one loop calls `event.ticket_price()` on any event and gets that kind's answer;
+- duck typing needs no shared parent class, but a missing method is found only when it is called;
+- the contract is the list of method names every type in the group must define, and writing it down records an agreement between pieces of code;
+- an abstract base class with `@abstractmethod` refuses an incomplete subclass when it is created, and a test with `pytest.raises(TypeError)` protects that refusal.

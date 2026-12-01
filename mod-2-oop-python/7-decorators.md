@@ -694,8 +694,7 @@ print(Reservation.check_in.__name__)   # check_in
 
 ## Summary
 
-- **Stub:** one paragraph, as in earlier chapters. It covers four things:
-  - a status check copied into every method is repeated code, and forgetting one copy lets an invalid change through;
-  - a decorator's wrapper is a closure: the wrapper keeps the function or method the decorator was given, and calls that function after the decorator has returned;
-  - a decorator takes a function, wraps it, and returns the wrapper, and `@decorator` above a definition is the same as reassigning the name to the decorator's result;
-  - a decorator such as `@requires_paid` is a reusable refusal: its wrapper checks the status and raises a `ValueError` before the method runs, and a test proves that the guard works by calling the method from the wrong status inside `pytest.raises` and asserting that the status did not change.
+- a status check copied into every method is repeated code, and forgetting one copy lets an invalid change through;
+- a decorator's wrapper is a closure: the wrapper keeps the function or method the decorator was given, and calls that function after the decorator has returned;
+- a decorator takes a function, wraps it, and returns the wrapper, and `@decorator` above a definition is the same as reassigning the name to the decorator's result;
+- a decorator such as `@requires_paid` is a reusable refusal: its wrapper checks the status and raises a `ValueError` before the method runs, and a test proves that the guard works by calling the method from the wrong status inside `pytest.raises` and asserting that the status did not change.

@@ -923,9 +923,8 @@ print(seats.__dict__)
 
 ## Summary
 
-- **Stub:** one paragraph, as in earlier chapters. It covers five things:
-  - shared code lives in a superclass, and each subclass writes only what differs;
-  - `super().__init__()` runs the parent's setup, and `super().method()` extends the parent's version of a method;
-  - a class attribute holds one value every instance shares, such as `Concert.SERVICE_FEE`;
-  - attribute lookup searches the instance, its class, the superclass, then `object`, and uses the first match, which is why an override wins;
-  - "is a" means inheritance, and "has a" means composition.
+- shared code lives in a superclass, and each subclass writes only what differs;
+- `super().__init__()` runs the parent's setup, and `super().method()` extends the parent's version of a method;
+- a class attribute holds one value every instance shares, such as `Concert.SERVICE_FEE`;
+- attribute lookup searches the instance, its class, the superclass, then `object`, and uses the first match, which is why an override wins;
+- "is a" means inheritance, and "has a" means composition.

@@ -394,6 +394,38 @@ _By the end of the module:_
 - **Create · D1** — Given the case study codebase, draw a UML class diagram showing every class, every attribute and method marked public or non-public, and every relationship between them.
 - **Evaluate · R1** — Given a class carrying more than four responsibilities, judge whether it should be split, and name the classes that would replace it.
 
+### Exit Ticket
+
+**Learning Objective**: Fellows will be able to explain how the direction of a reference between two classes decides which questions about them are easy to answer, and what keeping a bidirectional reference correct costs.
+
+**Question**
+
+These excerpts are from the case study.
+
+```python
+class Reservation:
+    def __init__(self, number, attendee, event):
+        self.number = number
+        self.attendee = attendee
+        self.event = event
+
+
+class Venue:
+    def reservations_for(self, attendee):
+        return [reservation for reservation in self._reservations
+                if reservation.attendee == attendee]
+```
+
+A teammate wants to give `Attendee` a `reservations` list, so that a "My tickets" page can show `maya.reservations` instead of calling `hall.reservations_for(maya)`. Later, the hall adds a feature that lets an attendee give a ticket to a friend. For each design, say which question it makes easy to answer. Then predict what could go wrong in the teammate's design once tickets can be given away, and explain why.
+
+**Level 2 Example**
+
+In the case study, `reservation.attendee` tells you whose ticket it is, and the venue searches for an attendee's tickets. The teammate's design makes `maya.reservations` quicker, but when Maya gives a ticket away, her list might still show it.
+
+**Level 3 Example**
+
+The case study's reference is one-way: a reservation holds its attendee, so `reservation.attendee` answers "whose ticket is this?" in one step, and `reservations_for()` answers "which tickets does Maya hold?" by searching the venue's one list of reservations. The teammate's design makes the reference bidirectional, so both questions are one step. The cost is that the same fact, who owns a ticket, is now stored in two places: the reservation's `attendee` and the attendee's `reservations` list. When Maya gives her ticket to Jordan, the code has to change `reservation.attendee`, remove the ticket from Maya's list, and add it to Jordan's list. If the transfer code changes only `reservation.attendee`, the two sides disagree: the reservation says the ticket is Jordan's, while Maya's list still shows it and Jordan's does not. In the one-way design there is only one place to change, so `reservations_for()` can never disagree with `reservation.attendee`.
+
 ## 2.9 System Design Strategies
 
 **Week 10, Day 3 — Wednesday 12/2**
@@ -605,6 +637,37 @@ Github Link:
 
 **Table of Contents**
 
+- [How to read these](#how-to-read-these)
+- [Session calendar](#session-calendar)
+- [Testing Objectives](#testing-objectives)
+- [2.1 Intro to OOP: Classes, `__init__`, and `self`](#21-intro-to-oop-classes-__init__-and-self)
+  - [Exit Ticket](#exit-ticket)
+- [2.2 Composition, `__repr__`, `__eq__`, and `@dataclass`](#22-composition-__repr__-__eq__-and-dataclass)
+  - [Exit Ticket](#exit-ticket)
+- [2.3 Properties: Non-Public Attributes and `@property`](#23-properties-non-public-attributes-and-property)
+  - [Exit Ticket](#exit-ticket)
+- [2.4 Inheritance and Attribute Lookup](#24-inheritance-and-attribute-lookup)
+- [2.5 Polymorphism, Duck Typing, and Abstract Base Classes](#25-polymorphism-duck-typing-and-abstract-base-classes)
+- [2.6 Functions as Values: Callbacks, Higher-Order Functions, and Closures](#26-functions-as-values-callbacks-higher-order-functions-and-closures)
+  - [Exit Ticket](#exit-ticket)
+- [2.7 Decorators](#27-decorators)
+- [Case Study](#case-study)
+- [2.8 System Design and UML Diagrams](#28-system-design-and-uml-diagrams)
+  - [Exit Ticket](#exit-ticket)
+- [2.9 System Design Strategies](#29-system-design-strategies)
+- [2.10 Writing a Specification You Can Hand Off](#210-writing-a-specification-you-can-hand-off)
+- [Project: Object-Oriented System](#project-object-oriented-system)
+- [2.1 Intro to OOP: Classes, `__init__`, and `self` — Thu 11/12](#21-intro-to-oop-classes-__init__-and-self--thu-1112)
+- [2.2 Composition, `__repr__`, `__eq__`, and `@dataclass` — Fri 11/13](#22-composition-__repr__-__eq__-and-dataclass--fri-1113)
+- [2.3 Properties: Non-Public Attributes and `@property` — Mon 11/16](#23-properties-non-public-attributes-and-property--mon-1116)
+- [2.4 Inheritance and Attribute Lookup — Wed 11/18](#24-inheritance-and-attribute-lookup--wed-1118)
+- [2.5 Polymorphism, Duck Typing, and Abstract Base Classes — Thu 11/19](#25-polymorphism-duck-typing-and-abstract-base-classes--thu-1119)
+- [2.6 Functions as Values: Callbacks, Higher-Order Functions, and Closures — Fri 11/20](#26-functions-as-values-callbacks-higher-order-functions-and-closures--fri-1120)
+- [2.7 Decorators — Mon 11/23](#27-decorators--mon-1123)
+- [Case Study — Wed 11/25](#case-study--wed-1125)
+- [2.8 System Design and UML Diagrams — Mon 11/30](#28-system-design-and-uml-diagrams--mon-1130)
+- [2.9 System Design Strategies — Wed 12/2](#29-system-design-strategies--wed-122)
+- [2.10 Writing a Specification You Can Hand Off — Fri 12/4](#210-writing-a-specification-you-can-hand-off--fri-124)
 - [Overview](#overview)
   - [Choose Your Path](#choose-your-path)
   - [What Both Paths Must Have](#what-both-paths-must-have)
@@ -616,6 +679,14 @@ Github Link:
 - [Path A: Borough Food Rescue](#path-a-borough-food-rescue)
 - [Path B: The Library of Things](#path-b-the-library-of-things)
 - [Project Grading](#project-grading)
+  - [Stakeholder Requirements (5 points)](#stakeholder-requirements-5-points)
+  - [Core OOP Concepts (7 points)](#core-oop-concepts-7-points)
+  - [Design Strategies, Collections, and Higher-Order Functions (6 points)](#design-strategies-collections-and-higher-order-functions-6-points)
+  - [System Design (3 points)](#system-design-3-points)
+  - [Tests (2 points)](#tests-2-points)
+  - [Skills from Mod 1 and Code Organization (3 points)](#skills-from-mod-1-and-code-organization-3-points)
+  - [Reflection.md + Presentation (4 points)](#reflectionmd--presentation-4-points)
+  - [Professionalism and Craftsmanship (5 points)](#professionalism-and-craftsmanship-5-points)
 - [Tips / Common Mistakes to Avoid](#tips--common-mistakes-to-avoid)
 - [Stuck Getting Started?](#stuck-getting-started)
 - [How to Submit](#how-to-submit)
