@@ -444,6 +444,44 @@ _By the end of the module:_
 - **Evaluate · D1** — Given a connection that must be created between two objects, decide which object creates it, and defend the choice by naming the real-world action it mirrors.
 - **Evaluate · R6** — Given a system with several interacting entities, choose between a coordinator and direct relationships, and name one cost of the option rejected.
 
+### Exit Ticket
+
+**Learning Objective**: Fellows will be able to explain why a coordinator checks every rule before it changes anything, and how a test proves that a refused action left the system unchanged.
+
+**Question**
+
+A coordinator for meeting rooms has this method. `overlaps()` returns `True` when two bookings on the same day share an hour.
+
+```python
+class Venue:
+    def book_room(self, group, room, day, start, hours):
+        booking = Booking(group, room, day, start, hours)
+        self._bookings.append(booking)
+        for other in self._bookings:
+            if (other is not booking and other.room == room and other.day == day
+                    and overlaps(other.start, other.hours, start, hours)):
+                raise ValueError(f'{room.name} is already booked at that time.')
+        return booking
+```
+
+The choir has booked the Garden Room on Saturday from 10 to 12. The Chess Club then tries to book it on Saturday from 11 to 12, and this test runs:
+
+```python
+def test_an_overlapping_booking_is_refused():
+    with pytest.raises(ValueError):
+        hall.book_room(chess, garden, 'Sat', start=11, hours=1)
+```
+
+Predict whether the test passes, and what `hall.bookings_for(garden)` returns afterwards. Explain why, and say what one line you would add to the test to catch the problem.
+
+**Level 2 Example**
+
+The test passes because a `ValueError` is raised. But the Chess Club's booking was still added, so `bookings_for(garden)` returns two bookings. I would add an assert that the Garden Room has only one booking.
+
+**Level 3 Example**
+
+The test passes, because `book_room()` does raise a `ValueError` for the overlapping booking, and that is all `pytest.raises(ValueError)` checks. But `book_room()` appends the Chess Club's booking to `_bookings` before it checks for an overlap, and raising an error stops the method without undoing what already ran. So afterwards `hall.bookings_for(garden)` returns two bookings, the choir's and the Chess Club's, even though the Chess Club was refused. The coordinator should check every rule first and only then create and store the booking. To catch this, the test should also assert that nothing changed, for example `assert len(hall.bookings_for(garden)) == 1` after the `with` block.
+
 ## 2.10 Writing a Specification You Can Hand Off
 
 **Week 10, Day 5 — Friday 12/4**
@@ -615,11 +653,12 @@ be read by a fellow, not by an instructor.
 
 - The **Coordinator pattern** puts one class in charge of the collections of entities and the rules governing them. It stores them, validates interactions, and answers questions about them.
 - **Status-driven behavior** means an object holds a status, and its methods check that status before acting, so an invalid step is refused rather than performed.
-- A **status** is the stage an object has reached in a process, such as `"checked_out"` or `"returned"`.
+- A **status** is the stage an object has reached in a process, such as `"paid"` or `"checked_in"`.
 - A **state transition** is a move from one status to the next. Transitions happen through methods, so the rules run every time.
-- An **intermediary object**, also called a **join** or **association** class, represents the relationship between two entities and holds the data belonging to that pairing. A `Loan` holds the member, the item, and the due date, because the due date belongs to neither of them alone.
+- An **intermediary object**, also called a **join** or **association** class, represents the relationship between two entities and holds the data belonging to that pairing. A `Reservation` holds the attendee, the event, and the price paid, because the price paid belongs to neither of them alone.
+  - A **many-to-many** relationship connects many objects of one class to many objects of another, such as attendees and events. An intermediary is how a many-to-many relationship is stored: one object per pairing.
 - **Creator responsibility** is the question of which object should create a connection object. The entity that initiates the action in the real world is usually the answer.
-- A **business rule** is a constraint that comes from the stakeholder's world rather than from the code, such as a member holding no more than three items at once.
+- A **business rule** is a constraint that comes from the stakeholder's world rather than from the code, such as a workshop selling no more tickets than it has seats.
 - An **invariant** is something that must always be true about the system. Protecting an attribute is how you keep one.
 
 ## 2.10 Writing a Specification You Can Hand Off — Fri 12/4
@@ -655,6 +694,7 @@ Github Link:
 - [2.8 System Design and UML Diagrams](#28-system-design-and-uml-diagrams)
   - [Exit Ticket](#exit-ticket)
 - [2.9 System Design Strategies](#29-system-design-strategies)
+  - [Exit Ticket](#exit-ticket)
 - [2.10 Writing a Specification You Can Hand Off](#210-writing-a-specification-you-can-hand-off)
 - [Project: Object-Oriented System](#project-object-oriented-system)
 - [2.1 Intro to OOP: Classes, `__init__`, and `self` — Thu 11/12](#21-intro-to-oop-classes-__init__-and-self--thu-1112)
